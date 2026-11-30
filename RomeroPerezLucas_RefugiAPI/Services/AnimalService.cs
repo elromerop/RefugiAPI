@@ -19,6 +19,16 @@ public class AnimalService
         var result = await _context.Animal.ToListAsync();
         return new OkObjectResult(result);
     }
+    
+    public async Task<IActionResult> CercaPerID(int id)
+    {
+        var animal = await _context.Animal.FirstOrDefaultAsync(a => a.AnimalID == id);
+        if (animal == null)  
+            return new NotFoundObjectResult($"No existeix el animal amb id: '{id}'");
+        
+        return new OkObjectResult(animal);
+    }
+    
 
     public List<Animal> GetDisponibles(Especie especie)
     {
@@ -94,8 +104,6 @@ public class AnimalService
             _context.SaveChanges();
             return true;
         }
-
-
 
         if (cria.Mare == null)
         {

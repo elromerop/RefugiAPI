@@ -11,9 +11,15 @@ public class AnimalController
         _service = service;
     }
     
-    [HttpGet]
+    [HttpGet("/api/animals")]
     public async Task<IActionResult> GetTots()
     {
         return await _service.GetTots();
+    }
+    
+    [HttpGet("/api/animals/{id}")]
+    public async Task<IActionResult> CercaPerID(int id)
+    {
+        return await _service.CercaPerID(id);
     }
 }

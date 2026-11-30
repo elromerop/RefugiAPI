@@ -1,17 +1,21 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using Microsoft.EntityFrameworkCore;
 using RomeroPerezLucas_RefugiAPI.Data;
+using RomeroPerezLucas_RefugiAPI.Models;
 using RomeroPerezLucas_RefugiAPI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args); 
+
+builder.Services.AddControllers();
+
 builder.Services.AddDbContext<RefugiContext>(o =>
-    o.UseSqlite(builder.Configuration
-            .GetConnectionString("Refugi"))
+    o.UseSqlite(builder.Configuration.GetConnectionString("Refugi"))
         .UseLazyLoadingProxies());
 
-// Add services to the container.
+builder.Services.AddOpenApi();
 
 builder.Services.AddControllers().AddJsonOptions(o =>
 {
@@ -31,19 +35,30 @@ builder.Services.AddControllers().AddJsonOptions(o =>
         } }
     };
 });
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
 
-builder.Services.AddScoped<AnimalController>();
+builder.Services.AddScoped<AnimalService>();   // un per servei (bloc 2)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 var app = builder.Build();
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI();                       // http://localhost:XXXX/swagger
 app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<RefugiContext>();
-    context.Database.EnsureCreated();
+    context.Database.EnsureCreated();     // si la BD ja existeix, no la toca
 }
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthorization();
+
+app.MapControllers();
+
 app.Run();

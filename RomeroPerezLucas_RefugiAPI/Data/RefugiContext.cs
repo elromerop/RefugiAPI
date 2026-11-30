@@ -5,15 +5,15 @@ namespace RomeroPerezLucas_RefugiAPI.Data;
 
 public class RefugiContext : DbContext
 {
-    public RefugiContext(){}
-    
+    public RefugiContext() { }
+
     public DbSet<Animal> Animal { get; set; }
     public DbSet<Xip> Xip { get; set; }
     public DbSet<Adoptant> Adoptant { get; set; }
     public DbSet<Voluntari> Voluntari { get; set; }
     public DbSet<Visita> Visita { get; set; }
     
-    RefugiContext(DbContextOptions<RefugiContext> options) : base(options) { }
+    public RefugiContext(DbContextOptions<RefugiContext> options) : base(options) { }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
