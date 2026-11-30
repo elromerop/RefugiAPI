@@ -1,0 +1,6 @@
+@RomeroPerezLucas_RefugiAPI_HostAddress = http://localhost:5017
+
+GET {{RomeroPerezLucas_RefugiAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
