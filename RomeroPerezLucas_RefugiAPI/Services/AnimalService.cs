@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Xml;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RomeroPerezLucas_RefugiAPI.Data;
+using RomeroPerezLucas_RefugiAPI.DTOs;
 using RomeroPerezLucas_RefugiAPI.Models;
 
 namespace RomeroPerezLucas_RefugiAPI.Services;
@@ -28,7 +30,35 @@ public class AnimalService
         
         return new OkObjectResult(animal);
     }
-    
+
+    public async Task<IActionResult> CrearAnimal(AnimalDTO dto)
+    {
+        if (await _context.Animal.AnyAsync(a => a.Xip.Codi == dto.CodiXip))
+        {
+            return new ConflictObjectResult($"Ja hi ha un animal amb xip '{dto.CodiXip}'");
+        }
+
+        Especie especie;
+        
+        try
+        {
+            especie = Enum.Parse<Especie>(dto.Especie);
+        }
+        catch
+        {
+            return new BadRequestObjectResult($"No existeix la especie '{dto.Especie}'");
+        }
+
+        var animal = new Animal(dto.Nom, especie , dto.EsFemella, dto.DataNaixement, dto.Pes);
+
+        var xip = new Xip(dto.CodiXip);
+
+        animal.Xip = xip;
+        _context.Animal.Add(animal);
+        await _context.SaveChangesAsync();
+        
+        return new ObjectResult(animal) { StatusCode = 201 };
+    }
 
     public List<Animal> GetDisponibles(Especie especie)
     {
@@ -272,5 +302,59 @@ public class AnimalService
                               $"Disponibles: '{s.Disponibles}', " +
                               $"Pes Mitjà: '{s.PesMitja}'");
         }
+    }
+
+    public async Task<IActionResult> EsborrarAnimal(int id)
+    {
+        var animal = await _context.Animal.FindAsync(id);
+        if (animal == null)
+        {
+            return new NotFoundObjectResult($"No existeix cap animal amb l'id '{id}'");
+        }
+
+        bool teCries = await _context.Animal.FirstOrDefaultAsync(a => a.Mare != null && a.Mare.AnimalID == id) != null;
+        
+        
+        if (teCries)
+        {
+            return new ConflictObjectResult("El animal té cries");
+        }
+        
+        if (animal.EstaAdoptat)
+        {
+            return new ConflictObjectResult($"El animal està adoptat");
+        }
+        
+        _context.Xip.Remove(animal.Xip);
+        _context.Animal.Remove(animal);
+        await _context.SaveChangesAsync();
+        return new NoContentResult();   
+    }
+
+    public async Task<IActionResult> Modificar(int id, string? nom, double? pes)
+    {
+        var animal = await _context.Animal.FirstOrDefaultAsync(a => a.AnimalID == id);
+
+        if (animal == null)
+        {
+            return new NotFoundObjectResult($"No existeix cap animal amb l'id '{id}'");
+        }
+
+        if (pes == null && nom == null)
+        {
+            return new BadRequestObjectResult($"Cap paràmetre donat");
+        }
+
+        if (pes != null && (pes > 100f || pes < 0.1f))
+        {
+            return new BadRequestObjectResult($"Pes fora de rang");
+        }
+        
+        if (pes != null) animal.Pes = (double)pes;
+        if (nom != null) animal.Nom = (string)nom;
+        
+        _context.SaveChanges();
+        
+        return new OkObjectResult(animal);
     }
 }

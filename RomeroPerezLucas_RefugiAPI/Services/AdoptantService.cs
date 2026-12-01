@@ -1,4 +1,6 @@
-﻿using RomeroPerezLucas_RefugiAPI.Data;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using RomeroPerezLucas_RefugiAPI.Data;
 using RomeroPerezLucas_RefugiAPI.Models;
 
 namespace RomeroPerezLucas_RefugiAPI.Services;
@@ -17,39 +19,35 @@ public class AdoptantService
         return _context.Adoptant.ToList();
     }
 
-    public bool Adoptar(string dni, string codiXip)
+    public async Task<IActionResult> Adoptar(string dni, string codiXip)
     {
-        var animal = _context.Animal.FirstOrDefault(a => a.Xip.Codi == codiXip);
-        var adoptant = _context.Adoptant.FirstOrDefault(a => a.DNI == dni);
+        var animal = await _context.Animal.FirstOrDefaultAsync(a => a.Xip.Codi == codiXip);
+        var adoptant = await _context.Adoptant.FirstOrDefaultAsync(a => a.DNI == dni);
 
         if (animal == null)
         {
-            Console.WriteLine($"[Adopció] animal amb xip de codi: '{codiXip}' no trobat");
-            return false;
+            Console.WriteLine();
+            return new NotFoundObjectResult($"[Adopció] animal amb xip de codi: '{codiXip}' no trobat");
         }
         
         if (adoptant == null)
         {
-            Console.WriteLine($"[Adopció] adoptant amb DNI: '{dni}' no trobat");
-            return false;
+            return new NotFoundObjectResult($"[Adopció] adoptant amb DNI: '{dni}' no trobat");
         }
 
         if (adoptant.Animals.Count >= 3)
         {
-            Console.WriteLine($"[Adopció] adoptant {adoptant.Nom} ha arribat al límit d'animals");
-            return false;
+            return new ConflictObjectResult($"[Adopció] adoptant {adoptant.Nom} ha arribat al límit d'animals");
         }
 
         if (animal.EstaAdoptat)
         {
-            Console.WriteLine($"[Adopció] {animal.Nom} ja ha estat adoptat");
-            return false;
+            return new ConflictObjectResult($"[Adopció] {animal.Nom} ja ha estat adoptat");
         }
         
         if (animal.Especie == Especie.GOS && !adoptant.TeJardi)
         {
-            Console.WriteLine($"[Adopció] {animal.Nom} és un gos i {adoptant.Nom} no en té jardi");
-            return false;
+            return new BadRequestObjectResult($"[Adopció] {animal.Nom} és un gos i {adoptant.Nom} no en té jardi");
         }
 
         animal.Adoptant = adoptant;
@@ -63,8 +61,7 @@ public class AdoptantService
         
         _context.SaveChanges();
         
-        Console.WriteLine($"[Adopció] {adoptant.Nom} ha adoptat a {animal.Nom}");
-        return true;
+        return new OkObjectResult($"[Adopció] {adoptant.Nom} ha adoptat a {animal.Nom}");
     }
 
     public bool Retornar(string codiXip)

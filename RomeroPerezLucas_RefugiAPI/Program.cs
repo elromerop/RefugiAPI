@@ -37,6 +37,7 @@ builder.Services.AddControllers().AddJsonOptions(o =>
 });
 
 builder.Services.AddScoped<AnimalService>();   // un per servei (bloc 2)
+builder.Services.AddScoped<AdoptantService>();   // un per servei (bloc 2)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 var app = builder.Build();
@@ -47,12 +48,14 @@ using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<RefugiContext>();
     context.Database.EnsureCreated();     // si la BD ja existeix, no la toca
+    
 }
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
 app.UseHttpsRedirection();
