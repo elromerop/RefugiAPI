@@ -16,4 +16,10 @@ public class AdoptantController
     {
         return await _service.Adoptar(dni, codiXip);
     }
+    
+    [HttpGet("/api/adoptants/{dni}/animals")]
+    public async Task<IActionResult> Disponibles(string dni)
+    {
+        return await _service.LlistarAnimals(dni);
+    }
 }

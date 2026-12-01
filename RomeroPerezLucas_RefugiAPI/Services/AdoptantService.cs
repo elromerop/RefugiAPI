@@ -98,5 +98,16 @@ public class AdoptantService
             Console.WriteLine(adoptant+" - Animals: "+adoptant.Animals.Count);
         }
     }
-    
+
+    public async Task<IActionResult> LlistarAnimals(string dni)
+    {
+        var adoptant = await _context.Adoptant.FirstOrDefaultAsync(a => a.DNI == dni);
+
+        if (adoptant == null)
+        {
+            return new NotFoundObjectResult($"Adoptant no trobat");
+        }
+        
+        return new OkObjectResult(adoptant.Animals.ToList());
+    }
 }

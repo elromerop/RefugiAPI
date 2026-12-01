@@ -67,6 +67,27 @@ public class AnimalService
             .OrderBy(a => a.DataEntrada)
             .ToList();
     }
+    
+    public async Task<IActionResult> GetDisponibles(string especie)
+    {
+        Especie newEspecie;
+        
+        try
+        {
+            newEspecie = Enum.Parse<Especie>(especie);
+        }
+        catch
+        {
+            return new BadRequestObjectResult($"No existeix la especie '{especie}'");
+        }
+        
+        var result = await _context.Animal
+            .Where(a => a.Especie == newEspecie && !a.EstaAdoptat)
+            .OrderBy(a => a.DataEntrada)
+            .ToListAsync();
+
+        return new OkObjectResult(result);
+    }
 
     public Animal? CercaPerXip(string codiXip)
     {
@@ -85,6 +106,18 @@ public class AnimalService
         }
         
         return animal;
+    }
+
+    public async Task<IActionResult> CercaPerCodi(string codiXip)
+    {
+        var animal = await _context.Animal.FirstOrDefaultAsync(a => a.Xip.Codi == codiXip);
+
+        if (animal == null)
+        {
+            return new NotFoundObjectResult($"[NO TROBAT] {codiXip} no trobat");
+        }
+        
+        return new OkObjectResult(animal);
     }
 
     public List<Animal> CercaPerNom(string text)

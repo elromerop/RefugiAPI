@@ -23,6 +23,18 @@ public class AnimalController
     {
         return await _service.CercaPerID(id);
     }
+
+    [HttpGet("/api/animals/disponibles/{especie}")]
+    public async Task<IActionResult> Disponibles(string especie)
+    {
+        return await _service.GetDisponibles(especie);
+    }
+    
+    [HttpGet("/api/animals/xip/{codi}")]
+    public async Task<IActionResult> CercaPerXip(string codi)
+    {
+        return await _service.CercaPerCodi(codi);
+    }
     
     [HttpPost("/api/animals")]
     public async Task<IActionResult> CrearAnimal(AnimalDTO dto)
