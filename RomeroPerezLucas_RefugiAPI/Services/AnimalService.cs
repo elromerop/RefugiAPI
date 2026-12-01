@@ -345,7 +345,7 @@ public class AnimalService
             return new BadRequestObjectResult($"Cap paràmetre donat");
         }
 
-        if (pes != null && (pes > 100f || pes < 0.1f))
+        if (pes != null && ((double)pes > 100f || (double)pes < 0.1f))
         {
             return new BadRequestObjectResult($"Pes fora de rang");
         }
